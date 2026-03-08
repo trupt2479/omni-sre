@@ -1,0 +1,11 @@
+groups:
+  - name: omni_sre_alerts
+    rules:
+      - alert: NginxInstanceDown
+        expr: up{job="omni_nginx_nodes"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Instance {{ $labels.instance }} is down"
+          description: "NGINX node {{ $labels.instance }} has failed its health check."

@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  nginx1:
+    image: nginx:alpine
+    container_name: omni_nginx1
+    ports: ["8081:80"]
+
+  nginx2:
+    image: nginx:alpine
+    container_name: omni_nginx2
+    ports: ["8082:80"]
+
+  nginx3:
+    image: nginx:alpine
+    container_name: omni_nginx3
+    ports: ["8083:80"]
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: omni_prometheus
+    volumes:
+      # Maps to the prometheus/ directory inside your infrastructure folder
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/rules.yml:/etc/prometheus/rules.yml
+    ports: ["9090:9090"]
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: omni_alertmanager
+    volumes:
+      # Maps to the alertmanager/ directory inside your infrastructure folder
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    ports: ["9093:9093"]
+    # Ensures cross-platform routing to your localhost FastAPI Brain
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
